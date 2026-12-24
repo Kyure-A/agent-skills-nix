@@ -313,9 +313,9 @@ let
         npins
       ];
       text = ''
-        export AGENT_SKILLS_SOURCE_NORMALIZER=${lib.escapeShellArg (toString ./eval-source-manifests.nix)}
-        export AGENT_SKILLS_NIXPKGS_LIB=${lib.escapeShellArg (toString (pkgs.path + "/lib"))}
-        export AGENT_SKILLS_SOURCE_REGISTRY_LIB=${lib.escapeShellArg (toString ./source-registry.nix)}
+        export AGENT_SKILLS_SOURCE_NORMALIZER=${lib.escapeShellArg "${./.}/eval-source-manifests.nix"}
+        export AGENT_SKILLS_NIXPKGS_LIB=${lib.escapeShellArg "${pkgs.path + "/lib"}"}
+        export AGENT_SKILLS_SOURCE_REGISTRY_LIB=${lib.escapeShellArg "${./.}/source-registry.nix"}
         exec ${pkgs.bash}/bin/bash ${../scripts/source-lock.sh} \
           --manifest-dir ${lib.escapeShellArg (toString manifestsDir)} \
           --lock-file ${lib.escapeShellArg (toString lockFile)} \
