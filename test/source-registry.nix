@@ -135,6 +135,14 @@ pkgs.runCommand "agent-skills-source-registry-test"
 } ''
   ${productionLockProgram}/bin/skills-sources-lock --help >/dev/null
 
+  # A program substituted from a binary cache only brings its closure along.
+  sed -n 's/^export AGENT_SKILLS_[A-Z_]*=//p' \
+    ${productionLockProgram}/bin/skills-sources-lock | cut -d/ -f1-4 > helper-paths
+  test "$(wc -l < helper-paths)" -eq 3
+  while read -r helper; do
+    grep -qxF "$helper" ${pkgs.closureInfo { rootPaths = [ productionLockProgram ]; }}/store-paths
+  done < helper-paths
+
   # Nested Nix cannot use the outer daemon from a Linux build sandbox.
   export NIX_REMOTE=local
   export NIX_STATE_DIR="$TMPDIR/nix-state"
