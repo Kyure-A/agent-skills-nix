@@ -44,7 +44,7 @@ in
 
       home.activation.agent-skills =
         lib.mkIf (syncTargets != { }) (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          ${syncProgram bundle}/bin/skills-install
+          run ${syncProgram bundle}/bin/skills-install
         '');
 
       # Note: 'link' structure type uses home.file which requires a static path relative to $HOME.
