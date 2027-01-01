@@ -98,6 +98,29 @@ pkgs.runCommand "agent-skills-home-manager-skill-targets-test" { } ''
   ${lib.concatMapStringsSep "\n" (name: assertContents paths.${name} expectedFor.${name}) (builtins.attrNames expectedFor)}
   ${assertContents linkedSource expectedFor.claude}
 
+  # Provide Home Manager's activation helper when running the block directly.
+  run() {
+    if [[ -v DRY_RUN ]]; then
+      echo "$@"
+    else
+      "$@"
+    fi
+  }
+
+  # Dry runs must print the command without touching destination directories.
+  export HOME="$PWD/dry-home"
+  mkdir -p "$HOME"
+  dry_output="$(
+    export DRY_RUN=1
+    ${activation}
+  )"
+  case "$dry_output" in
+    *"/bin/skills-install"*) ;;
+    *) fail "dry run did not print the skills-install command: $dry_output" ;;
+  esac
+  test ! -e "$HOME/.codex/skills" || fail "dry run must not create copy-tree destination"
+  test ! -e "$HOME/.custom/skills" || fail "dry run must not create symlink-tree destination"
+
   # Exercise the module-generated activation for both synchronization layouts.
   export HOME="$PWD/home"
   mkdir -p "$HOME"
